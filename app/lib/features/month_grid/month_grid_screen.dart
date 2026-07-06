@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:lunar_engine/lunar_engine.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/note.dart';
 import '../../models/profile.dart';
 import '../../settings/app_settings.dart';
+import '../../settings/note_store.dart';
 import '../../settings/profile_store.dart';
 import '../../theme/calendar_theme_extension.dart';
+import '../../widgets/note_form_dialog.dart';
 import '../../widgets/vn_date_picker.dart';
 
 /// Nhãn 7 cột của lưới — quy ước tuần bắt đầu từ Thứ Hai, Chủ Nhật xếp cuối
@@ -291,6 +294,8 @@ class _DayCell extends StatelessWidget {
     final enabledProfiles = context.watch<ProfileStore>().profiles.where((p) => p.enabled);
     final lunar = solarToLunar(date.day, date.month, date.year);
 
+    final matchingNotes = settings.showNotesOnGrid ? context.watch<NoteStore>().notesOn(date) : const <Note>[];
+
     final thaiTueYear = thaiTueLunarYear(lunar, settings.thaiTueYearBoundary);
     final thaiTueNam = _profilesThaiTueNam(enabledProfiles, thaiTueYear);
     final hasThaiTueNamNang = settings.showThaiTueNam && thaiTueNam.phamNang.isNotEmpty;
@@ -348,6 +353,16 @@ class _DayCell extends StatelessWidget {
           Text(
             dayCanChi(date.day, date.month, date.year),
             style: TextStyle(fontSize: 9, color: colors.lunarTextColor),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+        if (matchingNotes.isNotEmpty) ...[
+          const SizedBox(height: 1),
+          Text(
+            matchingNotes.map((n) => n.content).join(' · '),
+            key: const ValueKey('day-note-preview'),
+            style: TextStyle(fontSize: 8, color: colors.lunarTextColor),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -470,6 +485,7 @@ class _DayDetailSheet extends StatelessWidget {
     final thangShown = settings.showThaiTueThang && thaiTueThangProfiles.isNotEmpty;
     final ngayShown = settings.showThaiTueNgay && thaiTueNgayProfiles.isNotEmpty;
     final hasAnyThaiTue = namNangShown || namNheShown || thangShown || ngayShown || thaiTueGioEntries.isNotEmpty;
+    final notesForDay = context.watch<NoteStore>().notesOn(date);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -551,10 +567,70 @@ class _DayDetailSheet extends StatelessWidget {
                     'Thái Tuế giờ ${entry.$3} (${entry.$1}h-${entry.$2}h): ${profile.name}',
                   ),
             ],
+            const Divider(height: 24),
+            Text(
+              'Ghi chú',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            for (final note in notesForDay)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: Text(note.content)),
+                    IconButton(
+                      icon: const Icon(Icons.edit_outlined, size: 20),
+                      tooltip: 'Sửa ghi chú',
+                      onPressed: () => showNoteFormDialog(
+                        context: context,
+                        initialDate: date,
+                        existing: note,
+                        onSubmit: (updated) => context.read<NoteStore>().updateNote(updated),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline, size: 20),
+                      tooltip: 'Xóa ghi chú',
+                      onPressed: () => _confirmDeleteNote(context, note),
+                    ),
+                  ],
+                ),
+              ),
+            TextButton.icon(
+              onPressed: () => showNoteFormDialog(
+                context: context,
+                initialDate: date,
+                onSubmit: (note) => context.read<NoteStore>().addNote(note),
+              ),
+              icon: const Icon(Icons.add),
+              label: const Text('Thêm ghi chú'),
+            ),
           ],
         ),
       ),
     );
+  }
+}
+
+/// Xác nhận trước khi xóa hẳn 1 ghi chú (khác lưu trữ — không phục hồi
+/// được), dùng chung cho nút xóa trong popup chi tiết ngày.
+Future<void> _confirmDeleteNote(BuildContext context, Note note) async {
+  final store = context.read<NoteStore>();
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Xóa ghi chú'),
+      content: Text('Xóa ghi chú "${note.content}"? Không thể hoàn tác.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Hủy')),
+        FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Xóa')),
+      ],
+    ),
+  );
+  if (confirmed == true) {
+    await store.deleteNote(note.id);
   }
 }
 

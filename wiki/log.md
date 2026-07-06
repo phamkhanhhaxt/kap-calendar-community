@@ -225,3 +225,24 @@ Nhật ký append-only — mỗi lần Ingest thêm 1 khối mới ở cuối fi
   dung dài vào đầu `ListView` có thể đẩy phần tử "hiện luôn" ra ngoài vùng dựng sẵn
   ban đầu, cần `scrollUntilVisible`. 46/46 test app pass, 44/44 test engine không
   đổi, `flutter analyze` sạch. Commit + push `develop` tự động theo quy tắc đã có.
+
+## 2026-07-06 — Tính năng Ghi chú (nhắc lặp lại tháng/năm, lưu trữ, sửa/xóa)
+
+- Session: [2026-07-06-tinh-nang-ghi-chu.md](sessions/2026-07-06-tinh-nang-ghi-chu.md)
+- Trang tạo/cập nhật:
+  - [pages/features/notes.md](pages/features/notes.md) (mới)
+- Ghi chú: thêm tab thứ 6 "Ghi chú" — ghi chú lặp lại được mỗi N tháng/năm kể từ
+  1 ngày bắt đầu (`Note.occursOn`, thuần Dart, có kẹp ngày cuối tháng/năm nhuận),
+  hiện preview TEXT (không phải icon, tự cắt "...") trên ô lịch theo cờ
+  `AppSettings.showNotesOnGrid` (Cài đặt), thêm/sửa nhanh 1 ghi chú cho 1 ngày cụ
+  thể ngay trong popup chi tiết ngày có sẵn, và màn danh sách riêng (`NotesScreen`)
+  quản lý toàn bộ: sửa/xóa từng ghi chú, lưu trữ (không xóa) đơn lẻ hoặc chọn nhiều
+  qua long-press, lưu trữ theo khoảng ngày, xem lại/khôi phục mục đã lưu trữ ở tab
+  con riêng. `NoteStore` nhân bản pattern `ProfileStore` (shared_preferences).
+  Cũng trả lời câu hỏi người dùng về nơi lưu dữ liệu (shared_preferences cục bộ,
+  không mất khi cập nhật app bình thường). Bẫy test đáng nhớ: `TabBarView(children:)`
+  build đồng thời cả 2 tab (không lazy); nhiều `Scrollable` lồng nhau (PageView +
+  SingleChildScrollView + GridView) khiến `scrollUntilVisible` mặc định ném lỗi
+  "Too many elements" — phải dùng `ensureVisible` thay thế. 72/72 test app pass,
+  44/44 test engine không đổi, `flutter analyze` sạch. Commit + push `develop` tự
+  động theo quy tắc đã có.

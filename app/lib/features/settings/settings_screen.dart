@@ -49,6 +49,16 @@ class SettingsScreen extends StatelessWidget {
           ),
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text('Ghi chú', style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+          SwitchListTile(
+            title: const Text('Hiện ghi chú trên lịch'),
+            subtitle: const Text('Hiện nội dung ghi chú ngay trên mỗi ô của màn Lịch.'),
+            value: settings.showNotesOnGrid,
+            onChanged: (value) => context.read<AppSettings>().setShowNotesOnGrid(value),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
             child: Text('Thời điểm đổi năm Thái Tuế', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
           RadioGroup<ThaiTueYearBoundary>(

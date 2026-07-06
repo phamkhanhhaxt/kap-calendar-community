@@ -71,6 +71,23 @@ void main() {
     });
   }
 
+  testWidgets('Bật/tắt công tắc "Hiện ghi chú trên lịch" đổi đúng AppSettings.showNotesOnGrid', (
+    WidgetTester tester,
+  ) async {
+    final settings = await pumpScreen(tester);
+    const title = 'Hiện ghi chú trên lịch';
+
+    expect(settings.showNotesOnGrid, isTrue);
+    expect(switchFor(tester, title).value, isTrue);
+
+    final toggle = find.widgetWithText(SwitchListTile, title);
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(settings.showNotesOnGrid, isFalse);
+  });
+
   testWidgets('Chọn radio "Thời điểm đổi năm Thái Tuế" đổi đúng AppSettings.thaiTueYearBoundary', (
     WidgetTester tester,
   ) async {
@@ -78,11 +95,17 @@ void main() {
 
     expect(settings.thaiTueYearBoundary, ThaiTueYearBoundary.tuMungMotThangGieng);
 
-    await tester.tap(find.text('Từ tháng 11 (âm) năm trước đến hết tháng 10 (âm) năm hiện tại'));
+    final tuThang11Option = find.text('Từ tháng 11 (âm) năm trước đến hết tháng 10 (âm) năm hiện tại');
+    await tester.ensureVisible(tuThang11Option);
+    await tester.pumpAndSettle();
+    await tester.tap(tuThang11Option);
     await tester.pumpAndSettle();
     expect(settings.thaiTueYearBoundary, ThaiTueYearBoundary.tuThang11NamTruoc);
 
-    await tester.tap(find.text('Từ mùng 1 tháng Giêng đến hết năm'));
+    final tuMungMotOption = find.text('Từ mùng 1 tháng Giêng đến hết năm');
+    await tester.ensureVisible(tuMungMotOption);
+    await tester.pumpAndSettle();
+    await tester.tap(tuMungMotOption);
     await tester.pumpAndSettle();
     expect(settings.thaiTueYearBoundary, ThaiTueYearBoundary.tuMungMotThangGieng);
   });

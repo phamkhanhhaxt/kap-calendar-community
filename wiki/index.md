@@ -52,6 +52,11 @@ _(chưa có trang — tri thức miền lịch âm hiện nằm ở `docs/lich-a
   thoại thật**.
 - [build-ci.md](pages/features/build-ci.md) — Workflow GitHub Actions build APK
   debug (sandbox Claude bị chặn `dl.google.com` nên không tự build được).
+- [notes.md](pages/features/notes.md) — Tab thứ 6 "Ghi chú": nhắc lặp lại mỗi N
+  tháng/năm kể từ 1 ngày bắt đầu (`Note.occursOn`), preview text (không icon)
+  trên ô lịch, thêm/sửa nhanh ngay trong popup chi tiết ngày, màn danh sách
+  riêng hỗ trợ chọn nhiều/lưu trữ theo khoảng ngày/khôi phục từ mục lưu trữ. Cờ
+  ẩn/hiện trên lịch ở Cài đặt (`AppSettings.showNotesOnGrid`, không persist).
 - [profile-thai-tue.md](pages/features/profile-thai-tue.md) — Đa hồ sơ cá nhân lưu
   trữ (`shared_preferences`, **sửa/xóa được** — thay quyết định cũ "chỉ bật/tắt")
   + đánh dấu Thái Tuế **năm/tháng/ngày/giờ** trên lịch (công thức tứ hành xung;

@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import 'features/about/about_screen.dart';
 import 'features/date_lookup/date_lookup_screen.dart';
 import 'features/month_grid/month_grid_screen.dart';
+import 'features/notes/notes_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'settings/app_settings.dart';
+import 'settings/note_store.dart';
 import 'settings/profile_store.dart';
 import 'theme/app_theme.dart';
 
@@ -23,6 +25,7 @@ class LunarCalendarApp extends StatelessWidget {
         // khoảnh khắc ngắn lúc mở app rồi tự cập nhật qua notifyListeners()
         // khi đọc xong shared_preferences — không cần splash/loading riêng.
         ChangeNotifierProvider(create: (_) => ProfileStore()..load()),
+        ChangeNotifierProvider(create: (_) => NoteStore()..load()),
       ],
       child: MaterialApp(
         title: 'KAP Lịch',
@@ -42,8 +45,8 @@ class LunarCalendarApp extends StatelessWidget {
   }
 }
 
-/// Điều hướng chính bằng bottom navigation — đơn giản, đủ dùng cho 5 màn
-/// của v1, không cần thêm package định tuyến (go_router...) cho app thử
+/// Điều hướng chính bằng bottom navigation — đơn giản, đủ dùng cho 6 màn
+/// hiện tại, không cần thêm package định tuyến (go_router...) cho app thử
 /// nghiệm này.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -57,6 +60,7 @@ class _HomeShellState extends State<HomeShell> {
 
   static const _screens = [
     MonthGridScreen(),
+    NotesScreen(),
     DateLookupScreen(),
     ProfileScreen(),
     SettingsScreen(),
@@ -72,6 +76,7 @@ class _HomeShellState extends State<HomeShell> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.calendar_month), label: 'Lịch'),
+          NavigationDestination(icon: Icon(Icons.sticky_note_2_outlined), label: 'Ghi chú'),
           NavigationDestination(icon: Icon(Icons.search), label: 'Tra cứu'),
           NavigationDestination(icon: Icon(Icons.person), label: 'Hồ sơ'),
           NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'Cài đặt'),

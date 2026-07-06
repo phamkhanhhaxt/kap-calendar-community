@@ -11,6 +11,7 @@ class AppSettings extends ChangeNotifier {
   bool _showThaiTueThang = true;
   bool _showThaiTueNgay = true;
   bool _showThaiTueGio = true;
+  bool _showNotesOnGrid = true;
   ThaiTueYearBoundary _thaiTueYearBoundary = ThaiTueYearBoundary.tuMungMotThangGieng;
 
   bool get showCanChiOnGrid => _showCanChiOnGrid;
@@ -18,6 +19,7 @@ class AppSettings extends ChangeNotifier {
   bool get showThaiTueThang => _showThaiTueThang;
   bool get showThaiTueNgay => _showThaiTueNgay;
   bool get showThaiTueGio => _showThaiTueGio;
+  bool get showNotesOnGrid => _showNotesOnGrid;
   ThaiTueYearBoundary get thaiTueYearBoundary => _thaiTueYearBoundary;
 
   void setShowCanChiOnGrid(bool value) {
@@ -47,6 +49,12 @@ class AppSettings extends ChangeNotifier {
   void setShowThaiTueGio(bool value) {
     if (value == _showThaiTueGio) return;
     _showThaiTueGio = value;
+    notifyListeners();
+  }
+
+  void setShowNotesOnGrid(bool value) {
+    if (value == _showNotesOnGrid) return;
+    _showNotesOnGrid = value;
     notifyListeners();
   }
 

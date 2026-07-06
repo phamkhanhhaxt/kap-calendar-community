@@ -5,19 +5,27 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lunar_calendar_app/features/month_grid/month_grid_screen.dart';
+import 'package:lunar_calendar_app/models/note.dart';
 import 'package:lunar_calendar_app/models/profile.dart';
 import 'package:lunar_calendar_app/settings/app_settings.dart';
+import 'package:lunar_calendar_app/settings/note_store.dart';
 import 'package:lunar_calendar_app/settings/profile_store.dart';
 
-/// Bọc widget cần test trong `ChangeNotifierProvider<AppSettings>` và
-/// `ChangeNotifierProvider<ProfileStore>` — bắt buộc từ khi `_DayCell`/
-/// `_DayDetailSheet` đọc cả 2 qua `context.watch`, nếu không sẽ ném
-/// `ProviderNotFoundException`.
-Widget _wrapWithSettings(Widget child, {AppSettings? settings, ProfileStore? profileStore}) {
+/// Bọc widget cần test trong `ChangeNotifierProvider<AppSettings>`,
+/// `ChangeNotifierProvider<ProfileStore>` và `ChangeNotifierProvider<NoteStore>`
+/// — bắt buộc từ khi `_DayCell`/`_DayDetailSheet` đọc cả 3 qua `context.watch`,
+/// nếu không sẽ ném `ProviderNotFoundException`.
+Widget _wrapWithSettings(
+  Widget child, {
+  AppSettings? settings,
+  ProfileStore? profileStore,
+  NoteStore? noteStore,
+}) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider<AppSettings>.value(value: settings ?? AppSettings()),
       ChangeNotifierProvider<ProfileStore>.value(value: profileStore ?? ProfileStore()),
+      ChangeNotifierProvider<NoteStore>.value(value: noteStore ?? NoteStore()),
     ],
     child: child,
   );
@@ -634,6 +642,104 @@ void main() {
       expect(find.byKey(const ValueKey('thai-tue-year-marker')), findsWidgets);
     },
   );
+
+  testWidgets(
+    'Ô lịch hiện vài chữ ghi chú khi có ghi chú khớp ngày (kể cả lần lặp lại '
+    'không phải ngày bắt đầu); ẩn khi tắt cờ "Hiện ghi chú trên lịch"',
+    (WidgetTester tester) async {
+      final noteStore = NoteStore();
+      await noteStore.addNote(
+        Note(
+          id: '1',
+          content: 'Đóng tiền điện nước hàng tháng',
+          startDate: DateTime(2020, 3, 23),
+          repeatUnit: NoteRepeatUnit.month,
+          repeatInterval: 1,
+          archived: false,
+        ),
+      );
+      final settings = AppSettings();
+
+      await tester.pumpWidget(
+        _wrapWithSettings(
+          MaterialApp(home: MonthGridScreen(initialDate: DateTime(2020, 5, 1))),
+          settings: settings,
+          noteStore: noteStore,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 23/5/2020 khớp lần lặp lại tháng 5 (không phải ngày bắt đầu 23/3).
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('day-frame-2020-5-23')),
+          matching: find.byKey(const ValueKey('day-note-preview')),
+        ),
+        findsOneWidget,
+      );
+
+      settings.setShowNotesOnGrid(false);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('day-note-preview')), findsNothing);
+    },
+  );
+
+  testWidgets('Popup chi tiết ngày: thêm/sửa/xóa ghi chú ngay trong bottom sheet', (
+    WidgetTester tester,
+  ) async {
+    final noteStore = NoteStore();
+    await tester.pumpWidget(
+      _wrapWithSettings(
+        MaterialApp(home: MonthGridScreen(initialDate: DateTime(2020, 5, 1))),
+        noteStore: noteStore,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _tapTwiceToOpen(tester, find.byKey(const ValueKey('day-2020-5-23')));
+    await tester.pumpAndSettle();
+
+    // Dùng `ensureVisible` (không phải `scrollUntilVisible`) vì màn có 2
+    // Scrollable cùng lúc (PageView vuốt tháng của MonthGridScreen +
+    // SingleChildScrollView của bottom sheet, cộng GridView "Can Chi giờ"
+    // lồng bên trong) — `scrollUntilVisible` đòi tìm đúng 1 Scrollable nên
+    // sẽ ném lỗi "Too many elements"; `ensureVisible` tự cuộn đúng ancestor
+    // cần thiết mà không cần chỉ định.
+    final themGhiChu = find.text('Thêm ghi chú');
+    await tester.ensureVisible(themGhiChu);
+    await tester.pumpAndSettle();
+    await tester.tap(themGhiChu);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Nội dung'), 'Ghi chú test');
+    await tester.pump();
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+
+    // Nội dung hiện ở 2 nơi: preview trên ô lịch (mặc định showNotesOnGrid
+    // bật) và trong danh sách của bottom sheet.
+    expect(find.text('Ghi chú test'), findsNWidgets(2));
+    expect(noteStore.notes.single.startDate, DateTime(2020, 5, 23));
+
+    final editIcon = find.byIcon(Icons.edit_outlined);
+    await tester.ensureVisible(editIcon);
+    await tester.pumpAndSettle();
+    await tester.tap(editIcon);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Ghi chú test'), 'Đã sửa');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã sửa'), findsNWidgets(2));
+
+    final deleteIcon = find.byIcon(Icons.delete_outline);
+    await tester.ensureVisible(deleteIcon);
+    await tester.pumpAndSettle();
+    await tester.tap(deleteIcon);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xóa'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã sửa'), findsNothing);
+    expect(noteStore.notes, isEmpty);
+  });
 }
 
 /// Tìm 1 năm sinh (trong khoảng thử 12 năm liên tiếp, đủ 1 chu kỳ Chi) có
