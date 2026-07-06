@@ -199,3 +199,29 @@ Nhật ký append-only — mỗi lần Ingest thêm 1 khối mới ở cuối fi
   2 nơi dùng `showDatePicker` gốc (lưới lịch tháng, tra cứu ngày) sang dialog mới.
   37/37 test app pass (7 test mới cho dialog), 44/44 test engine không đổi,
   `flutter analyze` sạch. Commit + push `develop` tự động.
+
+## 2026-07-06 — Sửa/xóa hồ sơ, ngày sinh đầy đủ hoặc chỉ năm, miễn trừ trách nhiệm About
+
+- Session: [2026-07-06-sua-xoa-ho-so-birth-lunar-year.md](sessions/2026-07-06-sua-xoa-ho-so-birth-lunar-year.md)
+- Trang tạo/cập nhật:
+  - [pages/features/profile-thai-tue.md](pages/features/profile-thai-tue.md) (đánh
+    dấu quyết định cũ "chỉ bật/tắt, không xóa" đã bị thay thế; thêm mục sửa/xóa hồ
+    sơ + `Profile.birthLunarYear`)
+  - [pages/features/app-ui.md](pages/features/app-ui.md) (thêm banner miễn trừ
+    trách nhiệm ở màn About)
+- Ghi chú: theo yêu cầu người dùng, đảo ngược quyết định cũ — hồ sơ giờ **sửa/xóa**
+  được (`ProfileStore.updateProfile`/`deleteProfile`, `_ProfileFormDialog` gộp
+  thêm/sửa, `_ProfileTile` thêm nút sửa/xóa + dialog xác nhận xóa). Cho nhập đầy đủ
+  ngày/tháng/năm sinh (tái dùng `showVnDatePicker`) HOẶC chỉ năm sinh (người già
+  không nhớ ngày) qua `SwitchListTile` "Chỉ nhớ năm sinh". Thêm
+  `Profile.birthLunarYear` quy đổi năm ÂM LỊCH chính xác qua `solarToLunar` khi biết
+  đủ ngày sinh — sửa `month_grid_screen.dart` dùng giá trị này thay `birthYear` thô
+  cho MỌI cấp Thái Tuế (trước đó dùng nhầm năm dương lịch làm Chi năm sinh, sai cho
+  người sinh đầu tháng 1 dương trước Tết). Không đổi `cungPhi()` (vẫn đúng quy ước
+  dùng năm dương lịch). Thêm banner miễn trừ trách nhiệm đầu màn About (luôn hiện,
+  không cần mở mục nào) theo yêu cầu người dùng. Bẫy khi viết test: `enterText` đôi
+  khi cần thêm `pump()` tường minh trước khi tap nút submit phụ thuộc điều kiện
+  (nếu không nút vẫn "disabled" ở tap đó, gây lỗi dây chuyền các bước sau); thêm nội
+  dung dài vào đầu `ListView` có thể đẩy phần tử "hiện luôn" ra ngoài vùng dựng sẵn
+  ban đầu, cần `scrollUntilVisible`. 46/46 test app pass, 44/44 test engine không
+  đổi, `flutter analyze` sạch. Commit + push `develop` tự động theo quy tắc đã có.

@@ -53,12 +53,14 @@ _(chưa có trang — tri thức miền lịch âm hiện nằm ở `docs/lich-a
 - [build-ci.md](pages/features/build-ci.md) — Workflow GitHub Actions build APK
   debug (sandbox Claude bị chặn `dl.google.com` nên không tự build được).
 - [profile-thai-tue.md](pages/features/profile-thai-tue.md) — Đa hồ sơ cá nhân lưu
-  trữ (`shared_preferences`, bật/tắt không xóa) + đánh dấu Thái Tuế **năm/tháng/
-  ngày/giờ** trên lịch (công thức tứ hành xung; riêng năm có thêm mức "phạm nhẹ"
-  khi Chi năm sinh trùng Chi năm ngay trước). 4 cờ ẩn/hiện độc lập theo từng cấp
-  độ ở màn Cài đặt, cộng thêm tùy chọn "thời điểm đổi năm Thái Tuế" (2 lựa chọn:
-  mùng 1 Tết — mặc định, hoặc tháng 11 âm năm trước). "Ngày Tuyệt Mệnh" (đặt tên
-  riêng) **chưa làm** — không có cách tính chuẩn theo ngày cho khái niệm đó.
+  trữ (`shared_preferences`, **sửa/xóa được** — thay quyết định cũ "chỉ bật/tắt")
+  + đánh dấu Thái Tuế **năm/tháng/ngày/giờ** trên lịch (công thức tứ hành xung;
+  riêng năm có thêm mức "phạm nhẹ" khi Chi năm sinh trùng Chi năm ngay trước). 4
+  cờ ẩn/hiện độc lập theo từng cấp độ ở màn Cài đặt, cộng thêm tùy chọn "thời
+  điểm đổi năm Thái Tuế" (2 lựa chọn: mùng 1 Tết — mặc định, hoặc tháng 11 âm năm
+  trước). Hồ sơ có thể nhập **đầy đủ ngày sinh** (chính xác hơn, quy đổi năm âm
+  lịch qua `Profile.birthLunarYear`) hoặc **chỉ năm sinh**. "Ngày Tuyệt Mệnh" (đặt
+  tên riêng) **chưa làm** — không có cách tính chuẩn theo ngày cho khái niệm đó.
 
 ## open-questions/
 

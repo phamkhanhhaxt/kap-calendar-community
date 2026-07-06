@@ -41,4 +41,16 @@ class ProfileStore extends ChangeNotifier {
     notifyListeners();
     await _persist();
   }
+
+  Future<void> updateProfile(Profile updated) async {
+    _profiles = _profiles.map((p) => p.id == updated.id ? updated : p).toList();
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> deleteProfile(String id) async {
+    _profiles = _profiles.where((p) => p.id != id).toList();
+    notifyListeners();
+    await _persist();
+  }
 }

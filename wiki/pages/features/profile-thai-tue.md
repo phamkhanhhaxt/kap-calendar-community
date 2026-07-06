@@ -1,8 +1,11 @@
 # Đa hồ sơ cá nhân + đánh dấu Thái Tuế (năm/tháng/ngày/giờ)
 
 Màn Hồ sơ lưu được nhiều người (persist qua `shared_preferences`), mỗi
-người bật/tắt được (không xóa); lịch tháng đánh dấu Thái Tuế ở cả 4 cấp độ
-(năm/tháng/ngày/giờ), mỗi cấp độ ẩn/hiện được độc lập qua màn Cài đặt.
+người sửa/xóa/bật-tắt được (xem mục **Sửa/xóa hồ sơ + ngày sinh đầy đủ**
+bên dưới — **thay thế** quyết định "chỉ bật/tắt, không xóa" của phiên
+2026-07-03, đổi lại theo yêu cầu người dùng); lịch tháng đánh dấu Thái Tuế ở
+cả 4 cấp độ (năm/tháng/ngày/giờ), mỗi cấp độ ẩn/hiện được độc lập qua màn
+Cài đặt.
 
 ## ⚠️ Khác biệt so với cách tính truyền thống / phổ biến
 
@@ -62,12 +65,52 @@ trước đó cho thấy không có công thức chuẩn theo ngày cho khái ni
 Trạch Du Niên này) **không** được dùng làm tên gọi ở đây.
 
 ### Lưu trữ hồ sơ
-- `Profile` (`app/lib/models/profile.dart`): id, name, birthYear, gender,
-  enabled + `toJson`/`fromJson`.
+- `Profile` (`app/lib/models/profile.dart`): id, name, birthYear,
+  `birthMonth`/`birthDay` (nullable), gender, enabled + `toJson`/`fromJson`.
 - `ProfileStore extends ChangeNotifier` (`app/lib/settings/profile_store.dart`):
   load/lưu danh sách dạng JSON qua `shared_preferences` (key `profiles`).
-  `addProfile`, `toggleEnabled(id)` — **không có** method xóa (đúng yêu cầu
-  "bật/tắt, không xóa").
+  `addProfile`, `toggleEnabled(id)`, `updateProfile(updated)`,
+  `deleteProfile(id)`.
+
+### Sửa/xóa hồ sơ + ngày sinh đầy đủ hoặc chỉ năm (2026-07-06)
+Theo yêu cầu người dùng, đổi lại quyết định cũ "chỉ bật/tắt, không xóa":
+- `ProfileScreen` (`app/lib/features/profile/profile_screen.dart`):
+  `_ProfileTile.trailing` giờ có thêm 2 `IconButton` (sửa/xóa) trước
+  `Switch`. Xóa có `AlertDialog` xác nhận trước khi gọi
+  `store.deleteProfile`.
+- Dialog thêm/sửa gộp chung thành `_ProfileFormDialog(existing: Profile?)`
+  — `existing == null` là thêm mới, khác `null` là sửa (điền sẵn dữ liệu
+  cũ, giữ nguyên `id`/`enabled` khi submit).
+- Form có thêm `SwitchListTile` "Chỉ nhớ năm sinh" (mặc định **tắt** — ưu
+  tiên nhập đầy đủ ngày sinh vì chính xác hơn cho Thái Tuế):
+  - Tắt (mặc định): nút mở `showVnDatePicker` (dialog chọn ngày tiếng Việt
+    có sẵn từ vòng trước) để chọn đủ ngày/tháng/năm sinh dương lịch.
+  - Bật: hiện lại `TextField` "Năm sinh" (chỉ nhập số năm) — dành cho
+    người không nhớ ngày/tháng sinh cụ thể (VD người già).
+
+**Vì sao cần biết đủ ngày sinh**: cùng 1 năm dương lịch vẫn có thể ứng với
+2 năm ÂM LỊCH khác nhau (VD sinh đầu tháng 1 dương, trước Tết, thuộc năm âm
+lịch TRƯỚC năm dương lịch ghi trên giấy khai sinh) — ảnh hưởng trực tiếp
+đến Chi năm sinh dùng để tính Thái Tuế. `Profile.birthLunarYear` (getter,
+`app/lib/models/profile.dart`) giải quyết việc này:
+```dart
+bool get hasFullBirthDate => birthMonth != null && birthDay != null;
+
+int get birthLunarYear =>
+    hasFullBirthDate ? solarToLunar(birthDay!, birthMonth!, birthYear).year : birthYear;
+```
+Nếu biết đủ ngày sinh, quy đổi chính xác qua `solarToLunar`; nếu chỉ biết
+năm, chấp nhận dùng thẳng năm đó (giản lược, có thể lệch cho người sinh đầu
+năm dương lịch trước Tết — không tránh được nếu không biết ngày). **Toàn bộ
+tính Chi năm sinh cho Thái Tuế (`_profilesXungKhacChi`,
+`_profilesThaiTueNam` ở `month_grid_screen.dart`) đã đổi từ `p.birthYear`
+sang `p.birthLunarYear`** — hồ sơ chỉ biết năm thì `birthLunarYear ==
+birthYear` nên hành vi giữ nguyên, không phá vỡ dữ liệu/test cũ.
+
+Lưu ý: `cungPhi(birthYear, gender)` (Cung Phi Bát Trạch) vẫn dùng đúng
+`birthYear` (năm DƯƠNG lịch) như trước — **không đổi** sang
+`birthLunarYear`, vì quy ước Cung Phi luôn tính theo năm dương lịch, khác
+với Thái Tuế (tính theo Chi năm ÂM lịch).
 
 ### Tùy chọn ẩn/hiện độc lập từng cấp độ (`AppSettings` + `SettingsScreen`)
 4 cờ độc lập trong `AppSettings`: `showThaiTueNam`, `showThaiTueThang`,
@@ -124,5 +167,6 @@ bỏ, chỉ giữ 2 lựa chọn trên.
 - [wiki/sessions/2026-07-03-da-ho-so-thai-tue.md](../../sessions/2026-07-03-da-ho-so-thai-tue.md)
 - [wiki/sessions/2026-07-03-thai-tue-mo-rong.md](../../sessions/2026-07-03-thai-tue-mo-rong.md)
 - [wiki/sessions/2026-07-03-thai-tue-boundary.md](../../sessions/2026-07-03-thai-tue-boundary.md)
+- [wiki/sessions/2026-07-06-sua-xoa-ho-so-birth-lunar-year.md](../../sessions/2026-07-06-sua-xoa-ho-so-birth-lunar-year.md)
 
-_Cập nhật lần cuối: 2026-07-03_
+_Cập nhật lần cuối: 2026-07-06_

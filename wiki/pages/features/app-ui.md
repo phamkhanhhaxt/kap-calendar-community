@@ -48,7 +48,11 @@ nhận chạy tốt trên điện thoại thật.
   Can Chi ngày trên lưới lịch, đọc/ghi qua `AppSettings`. Nơi đặt các tùy
   chọn hiển thị khác sau này.
 - **about/** — nội dung tĩnh rút từ `docs/lich-am-nghien-cuu.md`, mục True
-  Solar Time ghi rõ "TÍNH NĂNG NÂNG CAO CHƯA CÓ".
+  Solar Time ghi rõ "TÍNH NĂNG NÂNG CAO CHƯA CÓ". Đầu trang (2026-07-06) có
+  thêm 1 banner miễn trừ trách nhiệm — luôn hiện ngay, không cần mở
+  `ExpansionTile` nào — nói rõ nội dung tử vi/phong thủy (Thái Tuế, Cung
+  Phi, Nạp Âm) chỉ mang tính tham khảo dân gian/quan điểm cá nhân người
+  phát triển, không phải kết luận khoa học.
 
 ### Dialog chọn ngày tự viết (`showVnDatePicker`, 2026-07-03)
 `app/lib/widgets/vn_date_picker.dart` — thay cho `showDatePicker` gốc của

@@ -4,6 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lunar_calendar_app/features/about/about_screen.dart';
 
 void main() {
+  testWidgets('Hiện banner miễn trừ trách nhiệm ngay khi mở màn, không cần mở mục nào', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
+
+    expect(find.textContaining('tham khảo'), findsWidgets);
+    expect(find.textContaining('không chịu trách nhiệm'), findsOneWidget);
+  });
+
   testWidgets('Màn Giới thiệu hiển thị đủ các mục lịch pháp chính', (
     WidgetTester tester,
   ) async {
@@ -15,10 +24,14 @@ void main() {
     expect(find.textContaining('Sóc'), findsWidgets);
     expect(find.textContaining('nhuận'), findsWidgets);
     expect(find.textContaining('Đông Chí'), findsWidgets);
-    expect(find.textContaining('múi giờ'), findsWidgets);
 
-    // Mở mục lịch sử múi giờ để kiểm tra nội dung nhắc tới Tết Mậu Thân 1968.
-    await tester.tap(find.text('Lịch sử múi giờ Việt Nam'));
+    // Mở mục lịch sử múi giờ để kiểm tra nội dung nhắc tới Tết Mậu Thân 1968
+    // (banner miễn trừ trách nhiệm ở đầu trang đẩy mục này ra ngoài vùng
+    // dựng sẵn ban đầu nên cần cuộn tới trước khi thao tác).
+    final muiGioTitle = find.text('Lịch sử múi giờ Việt Nam');
+    await tester.scrollUntilVisible(muiGioTitle, 200);
+    expect(muiGioTitle, findsOneWidget);
+    await tester.tap(muiGioTitle);
     await tester.pumpAndSettle();
     expect(find.textContaining('1968'), findsWidgets);
 

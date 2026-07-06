@@ -593,6 +593,47 @@ void main() {
       expect(find.text('Thái Tuế (năm): Người Sửu'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'Hồ sơ biết đủ ngày sinh 20/1/2021 (âm lịch 8/12/2020) -> Thái Tuế tính '
+    'theo năm ÂM LỊCH sinh (2020), khác với năm dương lịch ghi trên hồ sơ '
+    '(2021)',
+    (WidgetTester tester) async {
+      final lunar = solarToLunar(20, 1, 2021);
+      expect(lunar.year, 2020);
+
+      // Tìm 1 năm để xem lịch mà Chi của nó xung với Chi năm ÂM LỊCH sinh
+      // (2020) nhưng KHÔNG xung với Chi năm DƯƠNG LỊCH ghi trên hồ sơ
+      // (2021) — nếu code lỡ dùng nhầm birthYear thay vì birthLunarYear,
+      // test này sẽ không thấy marker và thất bại.
+      final viewedYear = _findBirthYearXungWithChi(yearCanChiIndex(2020).$2);
+      expect(isTuHanhXung(yearCanChiIndex(viewedYear).$2, yearCanChiIndex(2020).$2), isTrue);
+      expect(isTuHanhXung(yearCanChiIndex(viewedYear).$2, yearCanChiIndex(2021).$2), isFalse);
+
+      final profileStore = ProfileStore();
+      await profileStore.addProfile(
+        Profile(
+          id: '1',
+          name: 'Người Đầu Năm',
+          birthYear: 2021,
+          birthMonth: 1,
+          birthDay: 20,
+          gender: Gender.nam,
+          enabled: true,
+        ),
+      );
+
+      await tester.pumpWidget(
+        _wrapWithSettings(
+          MaterialApp(home: MonthGridScreen(initialDate: DateTime(viewedYear, 7, 1))),
+          profileStore: profileStore,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('thai-tue-year-marker')), findsWidgets);
+    },
+  );
 }
 
 /// Tìm 1 năm sinh (trong khoảng thử 12 năm liên tiếp, đủ 1 chu kỳ Chi) có

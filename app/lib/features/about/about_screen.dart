@@ -165,6 +165,39 @@ class AboutScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         children: [
           Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.errorContainer.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: theme.colorScheme.error.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, color: theme.colorScheme.error, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Lưu ý: các nội dung liên quan tử vi, phong thủy trong app '
+                      '(Thái Tuế, Cung Phi Bát Trạch, Nạp Âm...) chỉ mang tính '
+                      'tham khảo dân gian, thể hiện góc nhìn cá nhân của người '
+                      'phát triển — không phải kết luận đã được khoa học kiểm '
+                      'chứng. Mong bạn xem đây là một góc nhìn để tham khảo, và '
+                      'tự cân nhắc khi áp dụng vào quyết định của mình; người '
+                      'phát triển không chịu trách nhiệm với mọi hệ quả phát sinh.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurface,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             child: Text(
               'App tính âm lịch dựa trên vị trí thiên văn thực của Mặt '

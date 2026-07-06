@@ -51,7 +51,7 @@ int _monthIndexFor(DateTime month) => (month.year - _epochYear) * 12 + (month.mo
 /// cấp năm — xem [_profilesThaiTueNam]).
 List<Profile> _profilesXungKhacChi(Iterable<Profile> profiles, int targetChiIndex) {
   return profiles.where((p) {
-    final birthChiIndex = yearCanChiIndex(p.birthYear).$2;
+    final birthChiIndex = yearCanChiIndex(p.birthLunarYear).$2;
     return isTuHanhXung(targetChiIndex, birthChiIndex);
   }).toList();
 }
@@ -66,7 +66,7 @@ List<Profile> _profilesXungKhacChi(Iterable<Profile> profiles, int targetChiInde
   final nang = <Profile>[];
   final nhe = <Profile>[];
   for (final p in profiles) {
-    final birthChiIndex = yearCanChiIndex(p.birthYear).$2;
+    final birthChiIndex = yearCanChiIndex(p.birthLunarYear).$2;
     switch (thaiTueNamMuc(yearChiIndex, birthChiIndex)) {
       case ThaiTueNamMuc.phamNang:
         nang.add(p);
