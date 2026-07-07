@@ -1,0 +1,14 @@
+name: lunar_engine
+description: Engine tính lịch âm dương Việt Nam (Sóc, tiết khí, tháng nhuận, Can Chi, Nạp Âm, Cung Phi Bát Trạch) theo thuật toán Hồ Ngọc Đức. Package Dart thuần, không phụ thuộc Flutter.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
+  vnlunar: ^1.1.1
