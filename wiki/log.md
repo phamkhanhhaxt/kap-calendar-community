@@ -246,3 +246,17 @@ Nhật ký append-only — mỗi lần Ingest thêm 1 khối mới ở cuối fi
   "Too many elements" — phải dùng `ensureVisible` thay thế. 72/72 test app pass,
   44/44 test engine không đổi, `flutter analyze` sạch. Commit + push `develop` tự
   động theo quy tắc đã có.
+
+## 2026-07-07 — Tách repo từ phamkhanhhaxt/calendar, bù nhánh develop bị bỏ sót
+
+- Session: [2026-07-07-tach-repo-va-bo-sung-develop.md](sessions/2026-07-07-tach-repo-va-bo-sung-develop.md)
+- Trang tạo/cập nhật:
+  - [pages/decisions/repo-split.md](pages/decisions/repo-split.md) (thêm mục
+    "Sự cố lúc tách: bỏ sót nhánh develop gốc")
+- Ghi chú: repo này được tách từ `phamkhanhhaxt/calendar` làm bản community
+  (public), cùng lúc với `kap-calendar-pro` (private). Lúc tách chỉ so với
+  `origin/master`, bỏ sót `origin/develop` (đi trước 3 commit) — người dùng
+  phát hiện thiếu 2 tính năng đã yêu cầu trước đó (Hồ sơ sửa/xóa, Ghi chú),
+  đã cherry-pick bù `0d782a3` + `7e35146` từ `develop` gốc vào `develop` của
+  repo này (sạch, chỉ auto-merge `wiki/index.md`, không conflict thật).
+  Merge `develop` → `master`, CI build APK thành công.

@@ -37,6 +37,19 @@ lần đó, 2 lịch sử đã "bắt tay" (có chung ancestor) — mọi lần 
 dùng `git merge`/PR bình thường như thường lệ, không cần cờ
 `--allow-unrelated-histories` nữa.
 
+## Sự cố lúc tách: bỏ sót nhánh `develop` gốc
+
+Lúc tạo snapshot ban đầu, Claude chỉ so sánh với `origin/master` của
+`phamkhanhhaxt/calendar` mà không kiểm tra `origin/develop` — hóa ra
+`develop` đã đi trước `master` đúng 3 commit (2026-07-06): 2 tính năng
+(Hồ sơ sửa/xóa + đầy đủ ngày sinh, Ghi chú) và 1 commit `.gitignore`/wiki
+cho `PRIVATE_NOTES.md` (đã có tương đương ở cả 2 repo mới nên bỏ qua). Đã
+bù lại bằng cách cherry-pick 2 commit tính năng từ `develop` gốc vào
+`develop` của cả 2 repo mới (xem
+[2026-07-07-tach-repo-va-bo-sung-develop.md](../../sessions/2026-07-07-tach-repo-va-bo-sung-develop.md)).
+Bài học: lần sau tách repo tương tự, phải so sánh với **tất cả nhánh liên
+quan** của repo gốc, không chỉ nhánh mặc định/`master`.
+
 ## Ghi chú riêng theo từng repo (không đồng bộ)
 
 Mỗi repo có thể có file `PRIVATE_NOTES.md` ở gốc — file cục bộ chứa quy ước
