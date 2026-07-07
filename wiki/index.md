@@ -5,6 +5,11 @@ Quy ước: xem [wiki/SCHEMA.md](SCHEMA.md).
 
 ## decisions/
 
+- [repo-split.md](pages/decisions/repo-split.md) — **Repo này là bản community
+  (public)**, tách từ `phamkhanhhaxt/calendar` cùng lúc với `kap-calendar-pro`
+  (private). Merge code chung **một chiều** `community → pro` (không ngược
+  lại); tính năng pro-only chỉ nằm ở `kap-calendar-pro`. Đọc trang này trước
+  khi merge/sync giữa 2 repo.
 - [tech-stack.md](pages/decisions/tech-stack.md) — **Đã chốt**: Flutter (app di
   động), engine tự viết theo thuật toán Hồ Ngọc Đức, v1 gồm lưới lịch tháng + Can
   Chi/Nạp Âm/Cung Phi (không True Solar Time). Thay thế quyết định Next.js cũ.

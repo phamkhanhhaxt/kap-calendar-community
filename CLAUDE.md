@@ -4,6 +4,13 @@ Dự án xây dựng app lịch âm dương Việt Nam độ chính xác cao (t�
 tháng nhuận theo thuật toán Hồ Ngọc Đức, lịch sử múi giờ VN, Can Chi). Tài liệu tham
 khảo gốc: `docs/lich-am-nghien-cuu.md`.
 
+## Repo này là bản community (public)
+
+Từ 2026-07-07: dự án tách thành 2 repo độc lập — repo này (`kap-calendar-community`,
+public) và `kap-calendar-pro` (private, tính năng nâng cao riêng). Code chung sửa
+ở repo nào cũng được, đồng bộ **một chiều** `community → pro` (không bao giờ ngược
+lại). Chi tiết/quy ước merge: `wiki/pages/decisions/repo-split.md`.
+
 ## Wiki bộ nhớ dự án
 
 Dự án dùng mô hình "LLM Wiki" (Andrej Karpathy) để lưu bộ nhớ liên phiên trong
