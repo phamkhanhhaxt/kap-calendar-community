@@ -99,7 +99,7 @@ class _ProfileTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ketQua = cungPhi(profile.birthYear, profile.gender);
+    final ketQua = cungPhi(profile.birthLunarYear, profile.gender);
     final genderLabel = profile.gender == Gender.nam ? 'Nam' : 'Nữ';
     final birthLabel = profile.hasFullBirthDate
         ? 'Sinh ${profile.birthDay}/${profile.birthMonth}/${profile.birthYear}'

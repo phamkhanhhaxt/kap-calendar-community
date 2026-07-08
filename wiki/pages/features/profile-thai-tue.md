@@ -107,10 +107,12 @@ tính Chi năm sinh cho Thái Tuế (`_profilesXungKhacChi`,
 sang `p.birthLunarYear`** — hồ sơ chỉ biết năm thì `birthLunarYear ==
 birthYear` nên hành vi giữ nguyên, không phá vỡ dữ liệu/test cũ.
 
-Lưu ý: `cungPhi(birthYear, gender)` (Cung Phi Bát Trạch) vẫn dùng đúng
-`birthYear` (năm DƯƠNG lịch) như trước — **không đổi** sang
-`birthLunarYear`, vì quy ước Cung Phi luôn tính theo năm dương lịch, khác
-với Thái Tuế (tính theo Chi năm ÂM lịch).
+Cập nhật (2026-07-08): `cungPhi()` (Cung Phi Bát Trạch) trước đây dùng
+`birthYear` (năm DƯƠNG lịch) — **sai**, quy ước Cung Phi chuẩn tính theo
+năm ÂM lịch. Đã sửa `profile_screen.dart` để gọi
+`cungPhi(profile.birthLunarYear, profile.gender)` — dùng chung getter
+`birthLunarYear` với Thái Tuế. Xem chi tiết công thức mới ở
+[lunar-engine.md](lunar-engine.md) mục "Cung Phi".
 
 ### Tùy chọn ẩn/hiện độc lập từng cấp độ (`AppSettings` + `SettingsScreen`)
 4 cờ độc lập trong `AppSettings`: `showThaiTueNam`, `showThaiTueThang`,

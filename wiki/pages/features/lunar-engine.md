@@ -62,9 +62,14 @@ Barrel export công khai: `lib/lunar_engine.dart`.
    `vn_historical_offset.dart` dùng đúng UTC+8/+9 lịch sử thay vì hằng
    UTC+7) — chứng minh việc mô hình hoá lịch sử có tác dụng thật.
 5. Can Chi ngày 1/1/2000 = Mậu Ngọ (đối chiếu xemlicham.com/baonghean.vn).
-6. Cung Phi: Nam 1990→Khảm, Nữ 1990→Cấn, Nam 2005→Tốn (đối chiếu 3 nguồn
-   phong thủy độc lập, bao phủ cả 2 giới tính + cả 2 công thức trước/sau
-   mốc năm 2000).
+6. Cung Phi (2026-07-08, đã SỬA LỖI công thức cũ): `cungPhi()` nay nhận
+   tham số `birthLunarYear` (năm ÂM LỊCH, trước đây nhận nhầm năm dương
+   lịch) và dùng công thức chuẩn Cửu Cung/số Kua (`x=birthLunarYear-1`,
+   `y=x mod 9`, Nam `z=10-y`/Nữ `z=y+5`, `z-=9` nếu `z>9`) — công thức cũ
+   sai ở ca số 5 (Nam ra Càn thay vì đúng phải là Khôn). Kiểm chứng 5 ví dụ
+   độc lập: Nam 1990→Khảm, Nữ 1990→Cấn, Nam 2005→Tốn (3 ca này công thức cũ
+   và mới trùng kết quả nên bug "vô hình" trước đây), **Nam 1995→Khôn** (ca
+   số 5 — bắt đúng lỗi công thức cũ), Nữ 1996→Khôn (ca `z>9`).
 
 ### Giới hạn đã biết (chấp nhận theo phạm vi v1)
 

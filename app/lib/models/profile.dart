@@ -27,11 +27,11 @@ class Profile {
 
   bool get hasFullBirthDate => birthMonth != null && birthDay != null;
 
-  /// Năm ÂM LỊCH dùng để tính Chi năm sinh (Thái Tuế) — khác với
-  /// [birthYear] (năm dương lịch, dùng cho Cung Phi). Quy đổi chính xác
-  /// qua [solarToLunar] nếu biết đầy đủ ngày sinh; nếu chỉ biết năm, dùng
-  /// thẳng năm đó (giản lược chấp nhận được khi không có ngày để quy đổi
-  /// — có thể lệch cho người sinh đầu năm dương lịch, trước Tết).
+  /// Năm ÂM LỊCH dùng để tính Chi năm sinh (Thái Tuế) VÀ Cung Phi — khác
+  /// với [birthYear] (năm dương lịch, chỉ dùng để hiển thị). Quy đổi chính
+  /// xác qua [solarToLunar] nếu biết đầy đủ ngày sinh; nếu chỉ biết năm,
+  /// dùng thẳng năm đó (giản lược chấp nhận được khi không có ngày để quy
+  /// đổi — có thể lệch cho người sinh đầu năm dương lịch, trước Tết).
   int get birthLunarYear =>
       hasFullBirthDate ? solarToLunar(birthDay!, birthMonth!, birthYear).year : birthYear;
 
